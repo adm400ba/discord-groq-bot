@@ -49,14 +49,13 @@ function createMessageHandler({ chat, logger }) {
 
       try {
         const scope = message.guildId ?? 'dm';
-        const typedText = message.content.replace(mentionPattern, '').trim();
+        const text = message.content.replace(mentionPattern, '').trim() || greetingPrompt;
         if (!chat.isBusy(scope, message.author.id)) stopTyping = startTyping(message.channel);
 
         await chat.converse({
           scope,
           userId: message.author.id,
-          text: typedText || greetingPrompt,
-          remember: Boolean(typedText),
+          text,
           referencedText: original?.content,
           deliver: async (answer) => {
             const [first, ...rest] = splitMessage(answer);
