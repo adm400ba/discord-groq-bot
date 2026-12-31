@@ -56,12 +56,14 @@ function createMessageHandler({ chat, logger }) {
           scope,
           userId: message.author.id,
           text,
+          author: { id: message.author.id, username: message.author.username, displayName: message.member?.displayName ?? message.author.displayName },
           referencedText: original?.content,
           deliver: async (answer) => {
             const [first, ...rest] = splitMessage(answer);
             stopTyping();
-            await respond({ content: first });
-            for (const chunk of rest) await message.channel.send({ content: chunk });
+            const allowedMentions = { parse: [], users: [message.author.id], repliedUser: true };
+            await respond({ content: first, allowedMentions });
+            for (const chunk of rest) await message.channel.send({ content: chunk, allowedMentions });
           }
         });
       } catch (error) {
