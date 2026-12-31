@@ -15,10 +15,12 @@ async function execute(interaction, { chat }) {
     scope: interaction.guildId ?? 'dm',
     userId: interaction.user.id,
     text: interaction.options.getString('mensagem', true),
+    author: { id: interaction.user.id, username: interaction.user.username, displayName: interaction.member?.displayName ?? interaction.user.displayName },
     deliver: async (answer) => {
       const [first, ...rest] = splitMessage(answer);
-      await interaction.editReply({ content: first });
-      for (const chunk of rest) await interaction.followUp({ content: chunk, flags });
+      const allowedMentions = { parse: [], users: [interaction.user.id] };
+      await interaction.editReply({ content: first, allowedMentions });
+      for (const chunk of rest) await interaction.followUp({ content: chunk, flags, allowedMentions });
     }
   });
 }
